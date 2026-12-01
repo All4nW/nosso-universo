@@ -1544,8 +1544,9 @@
             },
             {
                 "numero": 5,
-                "vista": false,
-                "estado": "nao"
+                "ano": 2026,
+                "vista": true,
+                "estado": "vista"
             },
             {
                 "numero": 6,
@@ -1578,12 +1579,12 @@
                 "estado": "nao"
             }
         ],
-        "tempAssistida": 4,
+        "tempAssistida": 5,
         "tempTotal": 11,
         "status": "assistindo",
         "progresso": {
             "temporada": 5,
-            "episodio": 8,
+            "episodio": 15,
             "minutoAtualEpisodio": 0,
             "duracaoEpisodio": 0
         },
