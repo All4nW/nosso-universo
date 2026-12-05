@@ -69,7 +69,8 @@ async function montar(container, opcoes) {
         textoCentro: 'Nosso Universo',
         aoEntrar: null,
         aoFalhar: null,
-        aoEvento: null
+        aoEvento: null,
+        novidadesUrl: 'assets/data/novidades.json'
     }, opcoes || {});
 
     try {
@@ -92,6 +93,15 @@ async function montar(container, opcoes) {
         }
     }
     if (!Array.isArray(cards) || !cards.length) cards = CARDS_PADRAO;
+    if (token !== montagem) return null;
+
+    // datas das novidades (sem o arquivo, simplesmente não aparece bolinha)
+    try {
+        const rn = await fetch(cfg.novidadesUrl, { cache: 'no-cache' });
+        cfg.novidades = rn.ok ? await rn.json() : {};
+    } catch (e) {
+        cfg.novidades = {};
+    }
     if (token !== montagem) return null;
 
     instancia = criar(container, cards, cfg);
@@ -273,6 +283,7 @@ function criar(container, cards, cfg) {
     const tmp = new T.Vector3();
     const dirCam = new T.Vector3();
     const vUp = new T.Vector3();
+        const vRight = new T.Vector3();
     const alvoFoco = new T.Vector3();
     const DICA = MOBILE
         ? 'arraste: girar · pinça: zoom · toque: escolher'
@@ -1282,6 +1293,53 @@ const BN_POS = new T.Vector3(-252, -16, 95);
         recursos.push(geo, matWarp);
     }
 
+        /* ---------- novidades: bolinha rosa nos cards ---------- */
+    const CHAVE_VISTO = 'nu:novidades:visto';
+    const novidades = (cfg.novidades && typeof cfg.novidades === 'object') ? cfg.novidades : {};
+
+    function lerVistos() {
+        try { return JSON.parse(localStorage.getItem(CHAVE_VISTO)); } catch (e) { return null; }
+    }
+    function gravarVistos(v) {
+        try { localStorage.setItem(CHAVE_VISTO, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ }
+    }
+
+    // nada visto ainda neste aparelho: o que estiver no novidades.json aparece como novidade
+    let vistos = lerVistos();
+    if (!vistos || typeof vistos !== 'object') vistos = {};
+
+    function temNovidade(card) {
+        const chave = card && card.link;
+        const data = chave && novidades[chave];
+        if (!data || String(data).startsWith('0000')) return false;   // 0000-00-00 = sem novidade
+        return String(data) > String(vistos[chave] || '');
+    }
+
+    function marcarVisto(card) {
+        const chave = card && card.link;
+        if (!chave || !novidades[chave]) return;
+        vistos[chave] = novidades[chave];
+        gravarVistos(vistos);
+        itens.forEach((it) => { if (it.card === card) it.novo = false; });
+    }
+
+    function texNovo() {
+        const c = novoCanvas(128, 128), g = c.getContext('2d');
+        const gl = g.createRadialGradient(64, 64, 10, 64, 64, 64);
+        gl.addColorStop(0, 'rgba(255,110,185,0.75)');
+        gl.addColorStop(1, 'rgba(255,110,185,0)');
+        g.fillStyle = gl;
+        g.fillRect(0, 0, 128, 128);
+        g.beginPath();
+        g.arc(64, 64, 26, 0, Math.PI * 2);
+        g.fillStyle = '#ff5fa8';
+        g.fill();
+        g.lineWidth = 5;
+        g.strokeStyle = 'rgba(255,255,255,0.95)';
+        g.stroke();
+        return viraTextura(c);
+    }
+
     /* ---------- os cards do hub, orbitando ---------- */
     const CARD_W = 512, CARD_H = 640, CARD_ASPECT = CARD_W / CARD_H;
     const FONTE_TITULO = 'italic 700 64px "Cormorant Garamond", Georgia, serif';
@@ -1404,6 +1462,7 @@ const BN_POS = new T.Vector3(-252, -16, 95);
         const raio = ladoA < 1 ? 3.7 : 5.6;
         const alturas = [0.2, 0.9, 0.4, 1.1, 0.3, 0.8, 0.6];
         const texAura = texBrilho('255,130,200');
+                const texNovoCard = texNovo();
         cards.forEach((card, i) => {
             const c = novoCanvas(CARD_W, CARD_H);
             const tex = viraTextura(c);
@@ -1414,7 +1473,12 @@ const BN_POS = new T.Vector3(-252, -16, 95);
             aura.renderOrder = 5;
             cena.add(aura);
             cena.add(sprite);
+            const bolinha = new T.Sprite(new T.SpriteMaterial({ map: texNovoCard, transparent: true, depthWrite: false, opacity: 0 }));
+            bolinha.renderOrder = 7;
+            bolinha.visible = false;
+            cena.add(bolinha);
             const it = {
+                bolinha: bolinha, novo: temNovidade(card),
                 card: card, indice: i, canvas: c, ctx: c.getContext('2d'), tex: tex, sprite: sprite, aura: aura,
                 imgs: [null, null, null],
                 ang: (i / n) * Math.PI * 2 + 0.5,
@@ -1489,6 +1553,7 @@ const BN_POS = new T.Vector3(-252, -16, 95);
         const it = itens[sel];
         const card = it.card;
         const cor = COR_CARD[card.link] || '#ff8fbf';
+                marcarVisto(card);
                 // a página pode cuidar da entrada de um card (ex.: a caixinha das cartas), sem o mergulho de estrelas
         if (cfg.aoEntrarEspecial && cfg.aoEntrarEspecial(card)) {
             evento('entrar', { card: card, cor: cor });
@@ -1550,6 +1615,7 @@ const BN_POS = new T.Vector3(-252, -16, 95);
             const idx = itens.findIndex((it) => it.sprite === hits[0].object);
                         if (idx >= 0 && cfg.entradaDireta && cfg.entradaDireta(itens[idx].card)) {
                 // entrada direta (ex.: a caixinha das cartas): o card não expande
+                                marcarVisto(itens[idx].card);
                 if (sel >= 0) { sel = -1; elDica.textContent = DICA; mostrarAcao(false); }
                 evento('entrar', { card: itens[idx].card, cor: COR_CARD[itens[idx].card.link] || '#ff8fbf' });
                 return;
@@ -1750,6 +1816,7 @@ const BN_POS = new T.Vector3(-252, -16, 95);
         // posição de "card em destaque": na frente da câmera, um pouco acima do centro
         camera.getWorldDirection(dirCam);
         vUp.setFromMatrixColumn(camera.matrixWorld, 1);
+                vRight.setFromMatrixColumn(camera.matrixWorld, 0);
         const dFoco = 7;
         const visH = 2 * dFoco * Math.tan((FOV * Math.PI) / 360);
         const visW = visH * aspecto;
@@ -1781,6 +1848,19 @@ const BN_POS = new T.Vector3(-252, -16, 95);
             const ae = it.escAtual * 2.1;
             it.aura.scale.set(ae, ae, 1);
             it.aura.material.opacity = AURA_CARD * it.op * (emFoco ? 1.4 : 1);
+                        // bolinha de novidade: canto de cima da foto, à direita, pulsando devagar
+            if (it.novo) {
+                tmp.copy(it.sprite.position)
+                    .addScaledVector(vRight, it.escAtual * CARD_ASPECT * 0.30)
+                    .addScaledVector(vUp, it.escAtual * 0.385);
+                it.bolinha.position.copy(tmp);
+                const e = it.escAtual * 0.14 * (1 + 0.16 * Math.sin(tempo * 3.2 + it.fase));
+                it.bolinha.scale.set(e, e, 1);
+                it.bolinha.material.opacity = it.op;
+                it.bolinha.visible = true;
+            } else {
+                it.bolinha.visible = false;
+            }
         });
 
         // botão "Entrar" acompanha a parte de baixo do card escolhido
@@ -1882,7 +1962,7 @@ const BN_POS = new T.Vector3(-252, -16, 95);
             if (ro) ro.disconnect(); else removeEventListener('resize', redimensionar);
             document.removeEventListener('visibilitychange', aoVisibilidade);
             recursos.forEach((r) => r.dispose && r.dispose());
-            itens.forEach((it) => { it.tex.dispose(); it.sprite.material.dispose(); it.aura.material.dispose(); });
+                        itens.forEach((it) => { it.tex.dispose(); it.sprite.material.dispose(); it.aura.material.dispose(); it.bolinha.material.dispose(); });
             renderer.dispose();
             raiz.remove();
         }
