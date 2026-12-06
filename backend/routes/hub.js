@@ -19,11 +19,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 
-const uploadCampos = upload.fields([
-    { name: "imagem1", maxCount: 1 },
-    { name: "imagem2", maxCount: 1 },
-    { name: "imagem3", maxCount: 1 }
-]);
+const uploadCampos = upload.array("imagens", 30);   // até 30 fotos por card
 
 router.get("/exportar", controller.exportarHub);
 router.get("/", controller.getCards);

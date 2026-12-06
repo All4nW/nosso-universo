@@ -5,8 +5,11 @@
     "descricao": "Nossa história, momento a momento.",
     "link": "timeline",
     "imagem1": "assets/images/hub/1790788060880-565198244.png",
-    "imagem2": "assets/images/hub/1790788139756-150843353.png",
-    "imagem3": "assets/images/hub/1790788100669-454661772.png"
+    "imagens": [
+      "assets/images/hub/1790788060880-565198244.png",
+      "assets/images/hub/1796530751801-551646771.png"
+    ],
+    "intervalo": 5.5
   },
   {
     "id": "264f515d-2baa-461c-ace2-246f825362b8",
@@ -14,25 +17,39 @@
     "descricao": "Print'szinhos nossos ❤️",
     "link": "galeria",
     "imagem1": "assets/images/hub/galeria.jpg",
-    "imagem2": "assets/images/hub/1786650358196-514158080.png",
-    "imagem3": "assets/images/hub/1786650374835-204716865.png"
+    "imagens": [
+      "assets/images/hub/galeria.jpg",
+      "assets/images/hub/1796530981031-164034119.png",
+      "assets/images/hub/1796531116103-900427117.png",
+      "assets/images/hub/1796531116104-219349412.png"
+    ],
+    "intervalo": 5.5
   },
   {
     "id": "710b381c-0965-42c5-a08e-c4f51ddf6387",
     "titulo": "Assistidos",
     "descricao": "Nossas séries, filmezinhos e animes",
     "link": "assistidos",
-    "imagem1": "assets/images/hub/1791328021613-942277686.png",
-    "imagem2": "assets/images/hub/1786912350822-288490634.jpg",
-    "imagem3": "assets/images/hub/1786912350822-698799019.png"
+    "imagem1": "assets/images/hub/1796531690888-624335791.jpg",
+    "imagens": [
+      "assets/images/hub/1796531690888-624335791.jpg",
+      "assets/images/hub/1796531294426-640299483.jpg",
+      "assets/images/hub/1796531294426-792445289.jpg",
+      "assets/images/hub/1796531294427-179718783.jpg"
+    ],
+    "intervalo": 5.5
   },
   {
     "id": "27e27150-4f6b-4636-8d9b-51daab28b4de",
     "titulo": "Cartas",
     "descricao": "Uma biblioteca de envelopes e palavras.",
     "link": "cartas",
-    "imagem1": "assets/images/hub/1791327973542-616457551.png",
-    "imagem2": "assets/images/hub/1787602360350-596520454.png",
-    "imagem3": "assets/images/hub/1787602815909-871068517.png"
+    "imagem1": "assets/images/hub/1796524594595-996007693.png",
+    "imagens": [
+      "assets/images/hub/1796524594595-996007693.png",
+      "assets/images/hub/1796531553311-793389874.png",
+      "assets/images/hub/1796531497527-367446201.png"
+    ],
+    "intervalo": 5.5
   }
 ]

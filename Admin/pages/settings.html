@@ -65,27 +65,16 @@
     </datalist>
 </div>
 
-            <div class="settings-field-linha" style="margin-top: 10px; flex-wrap: wrap;">
+<div class="settings-field" style="margin-top: 10px;">
+    <label class="settings-label">Fotos do card (passam em sequência · a 1ª é a capa · arraste para reordenar)</label>
+    <input type="file" id="hubcard-imagens" class="settings-input" accept="image/*" multiple>
+    <div id="hubcard-fotos-lista" class="hubfotos-lista"></div>
+</div>
 
-                <div class="settings-field">
-                    <label class="settings-label">Foto principal</label>
-                    <input type="file" id="hubcard-imagem1" class="settings-input" accept="image/*">
-                    <div id="hubcard-imagem1-atual" class="timeline-foto-atual"></div>
-                </div>
-
-                <div class="settings-field">
-                    <label class="settings-label">Foto de trás 2</label>
-                    <input type="file" id="hubcard-imagem2" class="settings-input" accept="image/*">
-                    <div id="hubcard-imagem2-atual" class="timeline-foto-atual"></div>
-                </div>
-
-                <div class="settings-field">
-                    <label class="settings-label">Foto de trás 3</label>
-                    <input type="file" id="hubcard-imagem3" class="settings-input" accept="image/*">
-                    <div id="hubcard-imagem3-atual" class="timeline-foto-atual"></div>
-                </div>
-
-            </div>
+<div class="settings-field" style="margin-top: 10px;">
+    <label class="settings-label">Trocar de foto a cada (segundos)</label>
+    <input type="number" id="hubcard-intervalo" class="settings-input" min="2" max="60" step="0.5" value="5.5">
+</div>
 
             <label class="timeline-switch" style="margin-top: 12px;">
                 <input type="checkbox" id="hubcard-ativo" checked>
@@ -380,4 +369,12 @@
     .midias-meta { font-size: .78rem; opacity: .65; }
     .midias-tamanho { font-size: .85rem; opacity: .8; white-space: nowrap; }
     .midias-pesado { color: #ffb86b; opacity: 1; font-weight: 600; }
+
+    .hubfotos-lista { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.hubfoto { position: relative; width: 84px; height: 104px; border-radius: 10px; overflow: hidden; cursor: grab; border: 1px solid rgba(255,255,255,.12); }
+.hubfoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hubfoto-num { position: absolute; left: 4px; top: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: .7rem; padding: 1px 6px; border-radius: 99px; }
+.hubfoto-x { position: absolute; right: 4px; top: 4px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; cursor: pointer; font-size: .7rem; }
+.hubfoto-x:hover { background: #ff4f9a; }
+.hubfotos-vazio { opacity: .6; font-size: .88rem; padding: 6px 0; }
 </style>

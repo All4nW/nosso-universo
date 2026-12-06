@@ -1,6 +1,8 @@
 let hubCardsAdmin = [];
 let hubCardEditandoId = null;
 let hubDragId = null;
+let hubFotos = [];          // [{ caminho } (já salva)  ou  { arquivo, url } (nova)]
+let hubFotoDragIdx = null;
 
 function iniciarGerenciadorHub() {
     carregarHubCardsAdmin();
@@ -18,6 +20,9 @@ function iniciarGerenciadorHub() {
         if (botao.dataset.acao === 'editar') editarHubCard(id);
         if (botao.dataset.acao === 'excluir') excluirHubCard(id);
     });
+
+        document.getElementById('hubcard-imagens')?.addEventListener('change', adicionarFotosHub);
+    registrarEventosFotosHub();
 }
 
 async function carregarHubCardsAdmin() {
@@ -52,7 +57,8 @@ function renderizarHubCardsAdmin() {
         el.draggable = false;
         el.dataset.id = card.id;
 
-        const capa = card.imagem1 ? resolverImagemHub(card.imagem1) : '';
+                const fotosCard = listaFotosDoCard(card);
+        const capa = fotosCard[0] ? resolverImagemHub(fotosCard[0]) : '';
 
         el.innerHTML = `
             <div class="timeline-admin-arrastar">⋮⋮</div>
@@ -64,7 +70,8 @@ function renderizarHubCardsAdmin() {
                 <h3>${escaparHtmlHub(card.titulo)}</h3>
                 <p>Leva para: ${escaparHtmlHub(card.link)}</p>
                 <div class="timeline-admin-tags">
-                    ${card.ativo ? '<span class="ativo">● Visível</span>' : '<span class="inativo">● Oculto</span>'}
+                                     ${card.ativo ? '<span class="ativo">● Visível</span>' : '<span class="inativo">● Oculto</span>'}
+                    <span>🖼 ${fotosCard.length} ${fotosCard.length === 1 ? 'foto' : 'fotos'}</span>
                 </div>
             </div>
             <div class="timeline-admin-acoes">
@@ -80,15 +87,15 @@ function renderizarHubCardsAdmin() {
 
 function abrirFormularioNovoHubCard() {
     hubCardEditandoId = null;
+    limparFotosHub();
 
     document.getElementById('hubcard-titulo').value = '';
     document.getElementById('hubcard-descricao').value = '';
     document.getElementById('hubcard-link').value = 'timeline';
+    document.getElementById('hubcard-intervalo').value = 5.5;
     document.getElementById('hubcard-ativo').checked = true;
-    document.getElementById('hubcard-imagem1-atual').innerHTML = '';
-    document.getElementById('hubcard-imagem2-atual').innerHTML = '';
-    document.getElementById('hubcard-imagem3-atual').innerHTML = '';
 
+    renderizarFotosHub();
     document.getElementById('hubcard-formulario').style.display = 'block';
 }
 
@@ -97,49 +104,45 @@ function editarHubCard(id) {
     if (!card) return;
 
     hubCardEditandoId = id;
+    limparFotosHub();
+    hubFotos = listaFotosDoCard(card).map(caminho => ({ caminho }));
 
     document.getElementById('hubcard-titulo').value = card.titulo;
     document.getElementById('hubcard-descricao').value = card.descricao || '';
     document.getElementById('hubcard-link').value = card.link;
+    document.getElementById('hubcard-intervalo').value = card.intervalo || 5.5;
     document.getElementById('hubcard-ativo').checked = Boolean(card.ativo);
 
-    document.getElementById('hubcard-imagem1-atual').innerHTML =
-        card.imagem1 ? `<img src="${resolverImagemHub(card.imagem1)}" alt="">` : 'Sem imagem.';
-    document.getElementById('hubcard-imagem2-atual').innerHTML =
-        card.imagem2 ? `<img src="${resolverImagemHub(card.imagem2)}" alt="">` : 'Sem imagem.';
-    document.getElementById('hubcard-imagem3-atual').innerHTML =
-        card.imagem3 ? `<img src="${resolverImagemHub(card.imagem3)}" alt="">` : 'Sem imagem.';
-
+    renderizarFotosHub();
     document.getElementById('hubcard-formulario').style.display = 'block';
 }
 
 function fecharFormularioHubCard() {
     hubCardEditandoId = null;
+    limparFotosHub();
+    renderizarFotosHub();
     document.getElementById('hubcard-formulario').style.display = 'none';
 }
 
 async function salvarHubCard() {
     const titulo = document.getElementById('hubcard-titulo').value.trim();
     if (!titulo) { alert('Digite o título do card.'); return; }
+    if (!hubFotos.length) { alert('Adicione ao menos uma foto.'); return; }
+
+    // "ordem" = lista final na ordem da tela: caminho das fotos já salvas
+    // ou "novo:0", "novo:1"... apontando para os arquivos novos enviados em "imagens"
+    const novas = hubFotos.filter(f => f.arquivo);
+    let n = 0;
+    const ordem = hubFotos.map(f => f.arquivo ? `novo:${n++}` : f.caminho);
 
     const formulario = new FormData();
     formulario.append('titulo', titulo);
     formulario.append('descricao', document.getElementById('hubcard-descricao').value);
     formulario.append('link', document.getElementById('hubcard-link').value);
     formulario.append('ativo', document.getElementById('hubcard-ativo').checked);
-
-    const img1 = document.getElementById('hubcard-imagem1');
-    const img2 = document.getElementById('hubcard-imagem2');
-    const img3 = document.getElementById('hubcard-imagem3');
-
-    if (img1.files[0]) formulario.append('imagem1', img1.files[0]);
-    if (img2.files[0]) formulario.append('imagem2', img2.files[0]);
-    if (img3.files[0]) formulario.append('imagem3', img3.files[0]);
-
-    if (!hubCardEditandoId && !img1.files[0]) {
-        alert('Escolha ao menos a foto principal.');
-        return;
-    }
+    formulario.append('intervalo', document.getElementById('hubcard-intervalo').value || 5.5);
+    formulario.append('ordem', JSON.stringify(ordem));
+    novas.forEach(f => formulario.append('imagens', f.arquivo));
 
     try {
         let url = 'http://localhost:3000/api/hub';
@@ -268,4 +271,72 @@ function escaparHtmlHub(texto) {
     return String(texto || '')
         .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
         .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+}
+
+// ---------- fotos do card ----------
+function listaFotosDoCard(card) {
+    if (Array.isArray(card.imagens) && card.imagens.length) return card.imagens;
+    return [card.imagem1, card.imagem2, card.imagem3].filter(Boolean);   // cards antigos
+}
+
+function limparFotosHub() {
+    hubFotos.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
+    hubFotos = [];
+}
+
+function adicionarFotosHub(event) {
+    [...event.target.files].forEach(arq => {
+        hubFotos.push({ arquivo: arq, url: URL.createObjectURL(arq) });
+    });
+    event.target.value = '';   // permite escolher a mesma foto de novo
+    renderizarFotosHub();
+}
+
+function renderizarFotosHub() {
+    const lista = document.getElementById('hubcard-fotos-lista');
+    if (!lista) return;
+
+    if (!hubFotos.length) {
+        lista.innerHTML = '<div class="hubfotos-vazio">Nenhuma foto ainda.</div>';
+        return;
+    }
+
+    lista.innerHTML = hubFotos.map((f, i) => {
+        const src = f.arquivo ? f.url : resolverImagemHub(f.caminho);
+        return `
+            <div class="hubfoto" draggable="true" data-i="${i}">
+                <img src="${src}" alt="" draggable="false">
+                <span class="hubfoto-num">${i + 1}</span>
+                <button type="button" class="hubfoto-x" data-remover="${i}" title="Remover">✕</button>
+            </div>`;
+    }).join('');
+}
+
+function registrarEventosFotosHub() {
+    const lista = document.getElementById('hubcard-fotos-lista');
+    if (!lista) return;
+
+    lista.addEventListener('click', (e) => {
+        const botao = e.target.closest('[data-remover]');
+        if (!botao) return;
+        const [removida] = hubFotos.splice(Number(botao.dataset.remover), 1);
+        if (removida && removida.url) URL.revokeObjectURL(removida.url);
+        renderizarFotosHub();
+    });
+
+    lista.addEventListener('dragstart', (e) => {
+        const el = e.target.closest('.hubfoto');
+        if (el) hubFotoDragIdx = Number(el.dataset.i);
+    });
+    lista.addEventListener('dragover', (e) => { if (hubFotoDragIdx !== null) e.preventDefault(); });
+    lista.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const el = e.target.closest('.hubfoto');
+        if (!el || hubFotoDragIdx === null) return;
+        const [movida] = hubFotos.splice(hubFotoDragIdx, 1);
+        hubFotos.splice(Number(el.dataset.i), 0, movida);
+        hubFotoDragIdx = null;
+        renderizarFotosHub();
+    });
+    lista.addEventListener('dragend', () => { hubFotoDragIdx = null; });
 }

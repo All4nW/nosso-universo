@@ -70,6 +70,11 @@ function registrarBotoes() {
 
 async function salvarConfiguracoes() {
 
+        if (!document.getElementById("campo-cor-destaque") || !document.getElementById("campo-cor-fundo")) {
+        alert("Não há nada geral para salvar aqui. Cada seção (hub, músicas, mídias) salva por conta própria.");
+        return;
+    }
+
     const dados = {
 
         corPrincipal:
@@ -110,6 +115,8 @@ async function salvarConfiguracoes() {
 
 
 function cancelarConfiguracoes() {
+
+        if (!document.getElementById("campo-cor-destaque") || !document.getElementById("campo-cor-fundo")) return;
 
     const corDestaque =
         document.getElementById("campo-cor-destaque");

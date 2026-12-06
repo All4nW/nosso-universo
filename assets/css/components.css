@@ -1840,3 +1840,120 @@ body.modal-aberto {
 
 }
 
+/* =========================================================
+   SETINHA "VOLTAR AO INÍCIO" — só o traço, sem moldura
+   (pega qualquer botão com id terminando em "-topo-btn")
+   ========================================================= */
+
+html body [id$="-topo-btn"] {
+    display: grid;
+    place-items: center;
+
+    /* a área de toque continua grande, mas não aparece nada em volta */
+    width: 40px;
+    height: 40px;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: none;
+
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+    box-shadow: none;
+
+    color: #d9c2ff;
+
+    /* esconde o conteúdo antigo (texto ou svg) e desenha a seta nova */
+    font-size: 0;
+    line-height: 0;
+
+    opacity: 0.38;
+
+    filter: drop-shadow(0 0 4px rgba(201, 167, 245, 0.55));
+
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+
+    transition: opacity 0.3s ease, translate 0.3s ease, scale 0.2s ease, color 0.3s ease, visibility 0.3s;
+}
+
+html body [id$="-topo-btn"] > * {
+    display: none !important;
+}
+
+html body [id$="-topo-btn"]::after {
+    content: none;
+}
+
+html body [id$="-topo-btn"]::before {
+    content: "";
+
+    display: block;
+
+    width: 22px;
+    height: 22px;
+
+    background-color: currentColor;
+
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20V5M5.5 11.5 12 5l6.5 6.5' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20V5M5.5 11.5 12 5l6.5 6.5' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ao tocar: acende e afunda um pouquinho */
+html body [id$="-topo-btn"]:active {
+    opacity: 1;
+
+    scale: 0.9;
+}
+
+html body [id$="-topo-btn"]:focus-visible {
+    opacity: 1;
+
+    outline: none;
+
+    filter: drop-shadow(0 0 8px rgba(246, 179, 214, 0.9));
+}
+
+/* só em tela com mouse: acende e sobe um pouquinho */
+@media (hover: hover) {
+
+    html body [id$="-topo-btn"]:hover {
+        opacity: 1;
+
+        translate: 0 -2px;
+
+        color: #fff;
+
+        filter: drop-shadow(0 0 8px rgba(246, 179, 214, 0.9));
+    }
+
+}
+
+/* quando já está no topo, some de vez (o JS coloca essa classe) */
+html body [id$="-topo-btn"].topo-oculto {
+    opacity: 0;
+    visibility: hidden;
+
+    pointer-events: none;
+}
+
+@media (max-width: 640px) {
+
+    html body [id$="-topo-btn"] {
+        opacity: 0.34;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html body [id$="-topo-btn"] {
+        transition: none;
+    }
+
+}

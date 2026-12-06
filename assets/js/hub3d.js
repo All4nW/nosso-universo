@@ -1325,17 +1325,48 @@ const BN_POS = new T.Vector3(-252, -16, 95);
 
     function texNovo() {
         const c = novoCanvas(128, 128), g = c.getContext('2d');
-        const gl = g.createRadialGradient(64, 64, 10, 64, 64, 64);
-        gl.addColorStop(0, 'rgba(255,110,185,0.75)');
+        // brilho suave em volta
+        const gl = g.createRadialGradient(64, 64, 20, 64, 64, 64);
+        gl.addColorStop(0, 'rgba(255,110,185,0.55)');
         gl.addColorStop(1, 'rgba(255,110,185,0)');
         g.fillStyle = gl;
         g.fillRect(0, 0, 128, 128);
+        // corpo da bolinha
+        const corpo = g.createLinearGradient(0, 34, 0, 94);
+        corpo.addColorStop(0, '#ffb8da');
+        corpo.addColorStop(1, '#ff4f9a');
         g.beginPath();
-        g.arc(64, 64, 26, 0, Math.PI * 2);
-        g.fillStyle = '#ff5fa8';
+        g.arc(64, 64, 30, 0, Math.PI * 2);
+        g.fillStyle = corpo;
         g.fill();
         g.lineWidth = 5;
-        g.strokeStyle = 'rgba(255,255,255,0.95)';
+        g.strokeStyle = '#ffffff';
+        g.stroke();
+        // reflexo
+        g.save();
+        g.translate(52, 48);
+        g.rotate(-0.5);
+        g.beginPath();
+        g.ellipse(0, 0, 9, 5, 0, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(255,255,255,0.55)';
+        g.fill();
+        g.restore();
+        // coraçãozinho branco
+        g.fillStyle = '#ffffff';
+        caminhoCoracao(g, 64, 62, 0.9);
+        g.fill();
+        return viraTextura(c);
+    }
+
+    // anel que se espalha e some (a "ondinha" da notificação)
+    function texOnda() {
+        const c = novoCanvas(128, 128), g = c.getContext('2d');
+        g.beginPath();
+        g.arc(64, 64, 44, 0, Math.PI * 2);
+        g.lineWidth = 7;
+        g.strokeStyle = 'rgba(255,120,190,0.9)';
+        g.shadowColor = 'rgba(255,120,190,0.9)';
+        g.shadowBlur = 10;
         g.stroke();
         return viraTextura(c);
     }
@@ -1344,6 +1375,9 @@ const BN_POS = new T.Vector3(-252, -16, 95);
     const CARD_W = 512, CARD_H = 640, CARD_ASPECT = CARD_W / CARD_H;
     const FONTE_TITULO = 'italic 700 64px "Cormorant Garamond", Georgia, serif';
         const AURA_CARD = 0;          // luz rosa atrás dos cards (0 = sem luz · 0.15 = suave · 0.34 = como era)
+
+        const INTERVALO_IMG = cfg.intervaloImagens || 5.5;   // segundos entre uma foto e outra
+const FADE_IMG = 0.9;                                // duração do crossfade
 
     // card 3D delicado: fotos empilhadas translúcidas, foto da frente com cantos suaves e brilho rosado,
     // título solto com um halo escuro suave (sem plaquinha)
@@ -1390,11 +1424,14 @@ const BN_POS = new T.Vector3(-252, -16, 95);
         g.save();
         rr(g, cx - w / 2, cy - h / 2, w, h, r);
         g.clip();
-        const im = it.imgs[0];
-        if (im && im.naturalWidth) {
-            const s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
-            const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-            g.drawImage(im, cx - dw / 2, cy - dh / 2, dw, dh);
+        const pronta = (x) => x && x.naturalWidth;
+        const atual = it.imgs[it.iAtual];
+        if (pronta(atual)) {
+            desenharFoto(g, atual, cx, cy, w, h, 1);
+            const prox = it.imgs[it.iProx];
+            if (it.trocando && pronta(prox)) {
+                desenharFoto(g, prox, cx, cy, w, h, it.mix * it.mix * (3 - 2 * it.mix));
+            }
         } else {
             const hue = (325 + it.indice * 37) % 360;
             const gr = g.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
@@ -1457,12 +1494,77 @@ const BN_POS = new T.Vector3(-252, -16, 95);
         it.tex.needsUpdate = true;
     }
 
+    /* ---------- fotos que se revezam em cada card ---------- */
+function listaImagens(card) {
+    let l = Array.isArray(card.imagens) ? card.imagens : [];
+    if (!l.length) l = [card.imagem1, card.imagem2, card.imagem3];   // hub.json antigo
+    return l.filter((s) => typeof s === 'string' && s.trim());
+}
+
+function desenharFoto(g, im, cx, cy, w, h, alfa) {
+    const s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+    const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    g.save();
+    g.globalAlpha = alfa;
+    g.drawImage(im, cx - dw / 2, cy - dh / 2, dw, dh);
+    g.restore();
+}
+
+// baixa a foto k só quando precisa (não carrega tudo de uma vez)
+function pedirImagem(it, k) {
+    if (it.imgs[k] !== null || it.pedidos[k]) return;
+    it.pedidos[k] = true;
+    const im = new Image();
+    im.onload = () => {
+        if (destruido) return;
+        it.imgs[k] = im;
+        if (k === it.iAtual) desenharCard(it);
+    };
+    im.onerror = () => { it.imgs[k] = false; };   // foto quebrada: é pulada
+    im.src = it.fontes[k];
+}
+
+function proximaValida(it) {
+    const n = it.fontes.length;
+    for (let d = 1; d < n; d++) {
+        const k = (it.iAtual + d) % n;
+        if (it.imgs[k] !== false) return k;
+    }
+    return it.iAtual;
+}
+
+function passoImagens(it, dt) {
+    if (it.fontes.length < 2 || entrando) return;
+    if (!it.trocando) {
+        it.espera -= dt;
+        if (it.espera > 2) return;
+        const prox = proximaValida(it);
+        if (prox === it.iAtual) return;
+        pedirImagem(it, prox);                       // adianta o download
+        if (it.espera <= 0 && it.imgs[prox]) {
+            it.iProx = prox;
+            it.trocando = true;
+            it.mix = 0;
+        }
+        return;
+    }
+    it.mix = Math.min(1, it.mix + dt / FADE_IMG);
+    if (it.mix >= 1) {
+        it.iAtual = it.iProx;
+        it.mix = 0;
+        it.trocando = false;
+        it.espera = it.intervalo;
+    }
+    desenharCard(it);
+}
+
     function construirCards() {
         const n = cards.length;
         const raio = ladoA < 1 ? 3.7 : 5.6;
         const alturas = [0.2, 0.9, 0.4, 1.1, 0.3, 0.8, 0.6];
         const texAura = texBrilho('255,130,200');
                 const texNovoCard = texNovo();
+                        const texOndaCard = texOnda();
         cards.forEach((card, i) => {
             const c = novoCanvas(CARD_W, CARD_H);
             const tex = viraTextura(c);
@@ -1477,10 +1579,23 @@ const BN_POS = new T.Vector3(-252, -16, 95);
             bolinha.renderOrder = 7;
             bolinha.visible = false;
             cena.add(bolinha);
+
+                        const onda = new T.Sprite(new T.SpriteMaterial({ map: texOndaCard, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 }));
+            onda.renderOrder = 6.5;
+            onda.visible = false;
+            cena.add(onda);
+
+                        const fontes = listaImagens(card);
+            const intervalo = Number(card.intervalo) > 0 ? Number(card.intervalo) : INTERVALO_IMG;
+
+                        const inicio = fontes.length ? Math.floor(Math.random() * fontes.length) : 0;   // foto sorteada de início
+
             const it = {
-                bolinha: bolinha, novo: temNovidade(card),
+                               bolinha: bolinha, onda: onda, popT: -0.4 - i * 0.18, novo: temNovidade(card),
                 card: card, indice: i, canvas: c, ctx: c.getContext('2d'), tex: tex, sprite: sprite, aura: aura,
-                imgs: [null, null, null],
+                                fontes: fontes, intervalo: intervalo, imgs: fontes.map(() => null), pedidos: {},
+                iAtual: inicio, iProx: inicio, mix: 0, trocando: false,
+                espera: intervalo * (0.35 + Math.random() * 0.9),   // cada card troca num momento aleatório
                 ang: (i / n) * Math.PI * 2 + 0.5,
                 raio: raio, altura: alturas[i % alturas.length],
                 fase: Math.random() * 6.28,
@@ -1489,12 +1604,7 @@ const BN_POS = new T.Vector3(-252, -16, 95);
             sprite.position.set(Math.cos(it.ang) * raio, it.altura, Math.sin(it.ang) * raio);
             itens.push(it);
             desenharCard(it);
-            ['imagem1', 'imagem2', 'imagem3'].forEach((chave, k) => {
-                if (!card[chave]) return;
-                const im = new Image();
-                im.onload = () => { if (!destruido) { it.imgs[k] = im; desenharCard(it); } };
-                im.src = card[chave];
-            });
+            if (fontes.length) pedirImagem(it, inicio);
         });
         ajustarEscalaCards();
     }
@@ -1827,6 +1937,7 @@ const BN_POS = new T.Vector3(-252, -16, 95);
         const velOrbita = REDUZIR ? 0.015 : 0.055;
         itens.forEach((it, i) => {
             const emFoco = i === sel;
+                        passoImagens(it, dt);
             if (emFoco) {
                 tmp.copy(alvoFoco);
             } else {
@@ -1848,18 +1959,37 @@ const BN_POS = new T.Vector3(-252, -16, 95);
             const ae = it.escAtual * 2.1;
             it.aura.scale.set(ae, ae, 1);
             it.aura.material.opacity = AURA_CARD * it.op * (emFoco ? 1.4 : 1);
-                        // bolinha de novidade: canto de cima da foto, à direita, pulsando devagar
+            // bolinha de novidade: surge com um "pop", balança de vez em quando e solta uma ondinha
             if (it.novo) {
+                it.popT += dt;
+                const p = clamp(it.popT / 0.7, 0, 1);
+                const pop = 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2);
+                const base = it.escAtual * 0.17 * pop * (1 + 0.06 * Math.sin(tempo * 3 + it.fase));
+
                 tmp.copy(it.sprite.position)
                     .addScaledVector(vRight, it.escAtual * CARD_ASPECT * 0.30)
                     .addScaledVector(vUp, it.escAtual * 0.385);
                 it.bolinha.position.copy(tmp);
-                const e = it.escAtual * 0.14 * (1 + 0.16 * Math.sin(tempo * 3.2 + it.fase));
-                it.bolinha.scale.set(e, e, 1);
+                it.bolinha.scale.set(base, base, 1);
                 it.bolinha.material.opacity = it.op;
-                it.bolinha.visible = true;
+                it.bolinha.visible = p > 0;
+
+                // balançadinha a cada ~3,6 s, como um sino
+                const ciclo = (tempo + it.fase) % 3.6;
+                it.bolinha.material.rotation = ciclo < 0.8
+                    ? Math.sin(ciclo * 24) * 0.32 * Math.sin((ciclo / 0.8) * Math.PI)
+                    : 0;
+
+                // ondinha que se espalha
+                const f = ((tempo * 0.45) + it.fase) % 1;
+                it.onda.position.copy(tmp);
+                const eo = base * 0.74 * (1 + f * 1.7);
+                it.onda.scale.set(eo, eo, 1);
+                it.onda.material.opacity = Math.pow(1 - f, 1.6) * 0.8 * it.op * (p >= 1 ? 1 : 0);
+                it.onda.visible = p >= 1;
             } else {
                 it.bolinha.visible = false;
+                it.onda.visible = false;
             }
         });
 
@@ -1962,7 +2092,7 @@ const BN_POS = new T.Vector3(-252, -16, 95);
             if (ro) ro.disconnect(); else removeEventListener('resize', redimensionar);
             document.removeEventListener('visibilitychange', aoVisibilidade);
             recursos.forEach((r) => r.dispose && r.dispose());
-                        itens.forEach((it) => { it.tex.dispose(); it.sprite.material.dispose(); it.aura.material.dispose(); it.bolinha.material.dispose(); });
+                        itens.forEach((it) => { it.tex.dispose(); it.sprite.material.dispose(); it.aura.material.dispose(); it.bolinha.material.dispose(); it.onda.material.dispose(); });
             renderer.dispose();
             raiz.remove();
         }

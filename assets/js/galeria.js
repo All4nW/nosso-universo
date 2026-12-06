@@ -40,6 +40,37 @@ let indiceFotoAberta = 0;
 let nomeDaPastaAberta = "";
 let filtroAlbumAdminAtivo = null;
 
+// ---------- novidades por pasta (bolinha rosa) ----------
+let novidadesPastas = {};
+
+const CHAVE_PASTAS_VISTAS = "nu:novidades:pastas";
+
+const HTML_NOVO = `<span class="pasta-novo" aria-label="Novidade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.3 5c2 0 3.5 1.1 5.7 3.4C14.2 6.1 15.7 5 17.7 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></span>`;
+
+function chaveDaPasta(pasta) {
+    return String((pasta && pasta.nome) || "").trim().toLowerCase();
+}
+
+function lerPastasVistas() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_PASTAS_VISTAS)) || {}; } catch (e) { return {}; }
+}
+
+function pastaTemNovidade(pasta) {
+    const chave = chaveDaPasta(pasta);
+    const data = novidadesPastas[chave];
+    if (!data || String(data).startsWith("0000")) return false;
+    return String(data) > String(lerPastasVistas()[chave] || "");
+}
+
+function marcarPastaVista(pasta) {
+    const chave = chaveDaPasta(pasta);
+    const data = novidadesPastas[chave];
+    if (!data) return;
+    const vistas = lerPastasVistas();
+    vistas[chave] = data;
+    try { localStorage.setItem(CHAVE_PASTAS_VISTAS, JSON.stringify(vistas)); } catch (e) { /* sem armazenamento */ }
+}
+
 const API_BASE = 'http://localhost:3000';
 
 function urlImagemGaleria(caminho) {
@@ -304,6 +335,14 @@ async function carregarGaleria() {
 
     containerPastas.innerHTML = "";
 
+        // novidades por pasta (sem o arquivo, não aparece selinho)
+    try {
+        const rn = await fetch("assets/data/novidades.json", { cache: "no-cache" });
+        if (rn.ok) novidadesPastas = (await rn.json())["galeria-pastas"] || {};
+    } catch (e) {
+        novidadesPastas = {};
+    }
+
 
     pastasCarregadas.forEach(
         (pasta, indice) => {
@@ -384,7 +423,19 @@ function criarCardPasta(pasta, indice) {
 
     `;
 
+        if (pastaTemNovidade(pasta)) card.insertAdjacentHTML("beforeend", HTML_NOVO);
+
+
     card.addEventListener("click", () => {
+
+                marcarPastaVista(pasta);
+
+        const bolinha = card.querySelector(".pasta-novo");
+
+        if (bolinha) {
+            bolinha.classList.add("saindo");
+            setTimeout(() => bolinha.remove(), 350);
+        }
 
         // marca a pasta que está aberta
         document
