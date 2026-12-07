@@ -798,8 +798,9 @@
             },
             {
                 "numero": 2,
-                "vista": false,
-                "estado": "nao"
+                "ano": 2026,
+                "vista": true,
+                "estado": "vista"
             },
             {
                 "numero": 3,
@@ -817,12 +818,12 @@
                 "estado": "nao"
             }
         ],
-        "tempAssistida": 1,
+        "tempAssistida": 2,
         "tempTotal": 5,
         "status": "assistindo",
         "progresso": {
-            "temporada": 2,
-            "episodio": 9,
+            "temporada": 3,
+            "episodio": 4,
             "minutoAtualEpisodio": 0,
             "duracaoEpisodio": 0
         },
@@ -1550,8 +1551,9 @@
             },
             {
                 "numero": 6,
-                "vista": false,
-                "estado": "nao"
+                "ano": 2026,
+                "vista": true,
+                "estado": "vista"
             },
             {
                 "numero": 7,
@@ -1579,12 +1581,12 @@
                 "estado": "nao"
             }
         ],
-        "tempAssistida": 5,
+        "tempAssistida": 6,
         "tempTotal": 11,
         "status": "assistindo",
         "progresso": {
-            "temporada": 6,
-            "episodio": 14,
+            "temporada": 7,
+            "episodio": 1,
             "minutoAtualEpisodio": 0,
             "duracaoEpisodio": 0
         },
