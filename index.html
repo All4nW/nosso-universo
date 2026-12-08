@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#05030d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/png" href="assets/images/icons/icon-192.png">
+
+
     <title>Nosso Universo ❤️</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -391,6 +398,20 @@
     <script src="assets/js/futuro.js"></script>
     <script src="assets/js/heart-intro.js"></script>
     <script src="assets/js/ultimo-ajuste.js"></script>
+
+        <script>
+        // O app só "se instala" no site publicado. No seu PC (Live Server) fica desligado,
+        // a não ser que você ligue de propósito pra testar: localStorage.setItem('pwa-teste','1')
+        (function () {
+            const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+            let teste = false;
+            try { teste = localStorage.getItem('pwa-teste') === '1'; } catch (e) {}
+
+            if ('serviceWorker' in navigator && (!local || teste)) {
+                window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+            }
+        })();
+    </script>
 
     
 

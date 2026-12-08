@@ -558,3 +558,27 @@ body.modal-aberto {
 
     pointer-events: none;
 }
+
+/* =========================================================
+   CARA DE APP (quando instalado no celular ou no PC)
+   ========================================================= */
+
+html,
+body {
+    overscroll-behavior: none;       /* sem "puxar pra atualizar" nem efeito elástico */
+}
+
+body {
+    touch-action: manipulation;      /* sem zoom de toque duplo */
+    -webkit-tap-highlight-color: transparent;
+}
+
+.view {
+    overscroll-behavior: contain;    /* a rolagem de uma tela não "vaza" pro resto */
+}
+
+button,
+canvas {
+    -webkit-user-select: none;
+    user-select: none;
+}

@@ -38,6 +38,11 @@ async function carregarTimeline() {
 
     try {
 
+        // site publicado (celular, app): não existe backend, vai direto pro timeline.json
+        if (!["localhost", "127.0.0.1"].includes(location.hostname)) {
+            throw new Error("Site publicado: usando timeline.json.");
+        }
+
         const resposta =
             await fetch(
                 "http://localhost:3000/api/timeline"
