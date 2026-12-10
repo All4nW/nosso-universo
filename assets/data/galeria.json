@@ -43,7 +43,14 @@
         "data": "2026-02-08",
         "imagem": "assets/images/galeria/1786860108483-68501349.jpeg",
         "descricao": "Tao fofooo",
-        "plataforma": "08|Life Paradise",
+        "plataforma": "07|Life Paradise",
+        "album": ""
+      },
+      {
+        "data": "2026-02-08",
+        "imagem": "assets/images/galeria/1796873676283-556478098.jpg",
+        "descricao": "",
+        "plataforma": "07|Life Paradise",
         "album": ""
       },
       {
@@ -64,7 +71,7 @@
         "data": "2026-02-16",
         "imagem": "assets/images/galeria/1786494593080-253535081.png",
         "descricao": "A gente jogando Bingo",
-        "plataforma": "07|Bingo",
+        "plataforma": "08|Bingo",
         "album": ""
       },
       {
@@ -838,6 +845,13 @@
     "capa": "assets/images/galeria/1786495249718-538616059.png",
     "fotos": [
       {
+        "data": "2026-03-29",
+        "imagem": "assets/images/galeria/1796873514853-225046172.jpeg",
+        "descricao": "Ela começando a jogar Genshin, futuro jogo pro dela c:",
+        "plataforma": "",
+        "album": ""
+      },
+      {
         "data": "2026-04-11",
         "imagem": "assets/images/galeria/1786860032571-445761444.jpeg",
         "descricao": "Pegando nosso bauzinho do amor",
@@ -1182,7 +1196,7 @@
       },
       {
         "data": "2026-07-08",
-        "imagem": "assets/images/galeria/1788207086977-676506242.png",
+        "imagem": "assets/images/galeria/1796874342892-435830772.png",
         "descricao": "As férias dela todinha comigo ☺️",
         "plataforma": "",
         "album": ""
@@ -1198,6 +1212,13 @@
         "data": "2026-10-12",
         "imagem": "assets/images/galeria/1796524164837-221111341.mp4",
         "descricao": "Nosso Foguinho do TikTok ",
+        "plataforma": "",
+        "album": ""
+      },
+      {
+        "data": "2026-10-18",
+        "imagem": "assets/images/galeria/1796873820795-497692089.jpg",
+        "descricao": "A gente jogando um frifairi",
         "plataforma": "",
         "album": ""
       },
