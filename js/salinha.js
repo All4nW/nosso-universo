@@ -397,7 +397,13 @@ function mirrorToSat(d){
 
 /* celular → PC → ela: o PC recebe o que o celular escreveu e entrega como se fosse o Allan */
 const okId = v => (typeof v === 'string' && /^[A-Za-z0-9]{1,24}$/.test(v)) ? v : undefined;
-function okR(r){ return (r && typeof r === 'object' && okId(r.id)) ? {id: r.id, n: String(r.n || '').slice(0, 20), s: String(r.s || '').slice(0, 80)} : undefined; }
+function stkOk(v){ return (typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}\.(jpg|jpeg|png|webp|gif)$/i.test(v)) ? v : ''; }
+function okR(r){
+  if (!(r && typeof r === 'object' && okId(r.id))) return undefined;
+  const o = {id: r.id, n: String(r.n || '').slice(0, 20), s: String(r.s || '').slice(0, 80)};
+  const k = stkOk(r.k); if (k) o.k = k;
+  return o;
+}
 function onSatData(d){
   if (!d) return;
   satSeen = Date.now();
@@ -930,12 +936,18 @@ function boot(){
 
   /* --- barra "respondendo a…" acima do campo de mensagem --- */
   const bar = document.createElement('div'); bar.id = 'replyBar';
-  bar.innerHTML = '<span class="rbq"><b></b><em></em></span><button type="button" aria-label="Cancelar resposta">✕</button>';
+  bar.innerHTML = '<span class="rbq"><b></b><em></em></span><img class="rbt" alt="" hidden><button type="button" aria-label="Cancelar resposta">✕</button>';
   $('pad').insertBefore(bar, document.querySelector('#pad .say'));
   bar.querySelector('button').onclick = () => setReply(null);
   function setReply(r){
     reply = r; bar.classList.toggle('on', !!r);
-    if (r){ bar.querySelector('b').textContent = 'Respondendo a ' + r.n; bar.querySelector('em').textContent = r.s; if (!matchMedia('(pointer:coarse)').matches) $('txt').focus(); }
+    const th = bar.querySelector('.rbt');
+    if (!r){ th.hidden = true; th.removeAttribute('src'); return; }
+    const k = stkOk(r.k);
+    bar.querySelector('b').textContent = 'Respondendo a ' + r.n;
+    bar.querySelector('em').textContent = k ? 'Figurinha' : r.s;
+    if (k){ th.src = STK_DIR + k; th.hidden = false; } else { th.hidden = true; th.removeAttribute('src'); }
+    if (!matchMedia('(pointer:coarse)').matches) $('txt').focus();
   }
 
   /* --- envio: cada mensagem ganha um id e, se houver resposta pendente, leva a citação --- */
@@ -972,10 +984,15 @@ function boot(){
     const me = from === 'me', meta = me ? lastSent : lastRecv; if (me) lastSent = null; else lastRecv = null;
     const id = (meta && meta.id) || nid(); row.dataset.id = id;
     const info = {id, n: me ? cfg.myName : cfg.otherName, s: stk ? '🏷️ figurinha' : img ? '📷 foto' : String(text || '').slice(0, 80)};
+        if (stk) info.k = stk;
     const q = meta && meta.r;
     if (q && q.s){
       const rq = document.createElement('div'); rq.className = 'rq';
-      rq.innerHTML = '<b></b><span></span>'; rq.firstChild.textContent = String(q.n || '').slice(0, 20); rq.lastChild.textContent = String(q.s).slice(0, 80);
+      const k = stkOk(q.k);
+      rq.innerHTML = '<div class="rqt"><b></b><span></span></div>';
+      rq.querySelector('b').textContent = String(q.n || '').slice(0, 20);
+      rq.querySelector('span').textContent = k ? 'Figurinha' : String(q.s).slice(0, 80);
+      if (k){ const th = document.createElement('img'); th.className = 'rqi'; th.alt = ''; th.src = STK_DIR + k; rq.appendChild(th); }
       rq.onclick = e => { e.stopPropagation(); const t = $('msgs').querySelector('[data-id="' + String(q.id).replace(/[^A-Za-z0-9]/g, '') + '"]'); if (t){ t.scrollIntoView({block:'center', behavior:'smooth'}); t.classList.add('hl'); setTimeout(() => t.classList.remove('hl'), 1400); } };
       const nm = m.querySelector('.nm'); nm ? nm.after(rq) : m.prepend(rq);
     }

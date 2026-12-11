@@ -974,6 +974,7 @@
             "g": 82,
             "b": 85
         },
+        "aura": "#640202",
         "temporadas": [
             {
                 "numero": 1,
@@ -1511,13 +1512,13 @@
         "titulo": "The Walking Dead",
         "ano": null,
         "anoAssistido": 2026,
-        "capa": "assets/images/assistidos/assistido-1786912497130.jpg",
+        "capa": "assets/images/assistidos/assistido-1796934342132.png",
         "cor": {
-            "r": 66,
-            "g": 66,
-            "b": 52
+            "r": 107,
+            "g": 122,
+            "b": 108
         },
-        "aura": "#949a97",
+        "aura": "#253c37",
         "temporadas": [
             {
                 "numero": 1,
@@ -1586,7 +1587,7 @@
         "status": "assistindo",
         "progresso": {
             "temporada": 7,
-            "episodio": 4,
+            "episodio": 7,
             "minutoAtualEpisodio": 0,
             "duracaoEpisodio": 0
         },

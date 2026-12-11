@@ -1009,3 +1009,12 @@ body .say #send:active{transform:scale(.94)}
   border-color:#efe0cf;
 }
 .say:has(#txt:not(:placeholder-shown)) #send::before{background:#2b1c12}
+
+/* ===== resposta com figurinha: miniatura, como no WhatsApp ===== */
+#replyBar .rbt{width:44px;height:44px;flex:none;object-fit:cover;border-radius:8px}
+.rq{display:flex;align-items:center;gap:8px}
+.rq .rqt{flex:1;min-width:0}
+.rq .rqi{width:40px;height:40px;flex:none;object-fit:cover;border-radius:6px}
+
+/* figurinha animada ganha camada própria (evita congelar no celular deitado) */
+.m img.stk{transform:translateZ(0)}

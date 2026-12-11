@@ -1691,9 +1691,7 @@ function abrirDetalhesAssistido(item, dados) {
 
     const citacaoHtml = item.memoria
         ? `
-            <p class="assistido-modal-citacao">
-                “${escaparHTML(item.memoria)}”
-            </p>
+            <p class="assistido-modal-citacao">“${escaparHTML(item.memoria)}”</p>
 
             <div class="assistido-modal-divisor assistido-modal-divisor-fim">
                 <span class="assistido-modal-divisor-icone">✦</span>
