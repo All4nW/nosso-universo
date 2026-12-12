@@ -967,14 +967,14 @@
         "categoria": "animes",
         "titulo": "Tokyo Ghoul",
         "ano": null,
-        "anoAssistido": null,
-        "capa": "assets/images/assistidos/assistido-1786912738537.webp",
+        "anoAssistido": 2026,
+        "capa": "assets/images/assistidos/assistido-1797032764573.jpg",
         "cor": {
-            "r": 66,
-            "g": 82,
-            "b": 85
+            "r": 78,
+            "g": 96,
+            "b": 93
         },
-        "aura": "#640202",
+        "aura": "#013c2a",
         "temporadas": [
             {
                 "numero": 1,
@@ -990,21 +990,17 @@
             },
             {
                 "numero": 3,
-                "vista": false,
-                "estado": "nao"
+                "ano": 2026,
+                "vista": true,
+                "estado": "vista"
             }
         ],
-        "tempAssistida": 2,
+        "tempAssistida": 3,
         "tempTotal": 3,
-        "status": "assistindo",
-        "progresso": {
-            "temporada": 3,
-            "episodio": 12,
-            "minutoAtualEpisodio": 0,
-            "duracaoEpisodio": 0
-        },
-        "notaEu": null,
-        "notaEla": null,
+        "status": "concluido",
+        "progresso": null,
+        "notaEu": 10,
+        "notaEla": 10,
         "memoria": ""
     },
     {
@@ -1587,7 +1583,7 @@
         "status": "assistindo",
         "progresso": {
             "temporada": 7,
-            "episodio": 7,
+            "episodio": 9,
             "minutoAtualEpisodio": 0,
             "duracaoEpisodio": 0
         },
